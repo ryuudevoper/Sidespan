@@ -1,0 +1,36 @@
+# Validação contínua: compila o programa do PC e o componente Android em todo push e pull request para a main.
+name: Validação contínua
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Atualizar o Rust
+        run: rustup update stable --no-self-update
+      - name: Compilar o programa do PC
+        working-directory: pc
+        run: cargo build --release --locked
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Compilar o componente Android
+        working-directory: android
+        run: bash gradlew assembleRelease

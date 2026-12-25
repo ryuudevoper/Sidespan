@@ -1,0 +1,16 @@
+name: Sugestão
+description: Uma ideia para o Sidespan
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina
+    validations:
+      required: true

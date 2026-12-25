@@ -1,0 +1,9 @@
+target/
+build/
+.gradle/
+.kotlin/
+local.properties
+pronto/
+dist/
+*.p12
+*.jks

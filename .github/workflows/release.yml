@@ -1,0 +1,61 @@
+# Gera os arquivos de distribuição e publica a Release do Sidespan.
+# - Manual (aba Actions › "Run workflow"): gera os arquivos como artefato, sem publicar.
+# - Ao enviar uma tag "v*" (ex.: v1.0.0): gera os arquivos e cria a Release no GitHub.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Versão
+        shell: pwsh
+        run: |
+          $v = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}'.TrimStart('v') } else { '0.0.${{ github.run_number }}' }
+          echo "VERSAO=$v" >> $env:GITHUB_ENV
+
+      - name: Atualizar o Rust
+        run: rustup update stable --no-self-update
+
+      - name: Montar
+        shell: pwsh
+        run: ./montar.ps1
+
+      - name: Gerar instalador e versão portátil
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSAO" instalador\Sidespan.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou" }
+          Compress-Archive pronto/Sidespan "dist/Sidespan-$env:VERSAO-win-x64.zip"
+
+      - name: Hashes
+        shell: pwsh
+        run: |
+          $linhas = Get-ChildItem dist | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          $linhas | Set-Content dist/SHA256SUMS.txt
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Guardar arquivos (execução manual)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sidespan-${{ env.VERSAO }}
+          path: dist/*
+
+      - name: Criar Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Sidespan ${{ env.VERSAO }}
+          files: dist/*
+          body_path: docs/versoes/v${{ env.VERSAO }}.md

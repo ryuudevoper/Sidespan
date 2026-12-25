@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
+
+    <SurfaceView android:id="@+id/video" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
+
+    <ScrollView android:id="@+id/espera" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fundo" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:padding="24dp">
+            <ImageView android:layout_width="104dp" android:layout_height="104dp" android:importantForAccessibility="no" android:src="@drawable/simbolo" />
+            <TextView android:id="@+id/espera_titulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:accessibilityHeading="true" android:accessibilityLiveRegion="polite" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="@string/conectando_titulo" android:textColor="@color/texto" android:textSize="22sp" />
+            <TextView android:id="@+id/espera_texto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:lineSpacingMultiplier="1.2" android:maxWidth="340dp" android:text="@string/conectando_texto" android:textColor="@color/texto2" android:textSize="15sp" />
+            <LinearLayout android:id="@+id/pergunta" android:layout_width="340dp" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical" android:visibility="gone">
+                <CheckBox android:id="@+id/sempre" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="center_horizontal" android:buttonTint="@color/texto" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="@string/sempre" android:textColor="@color/texto" android:textSize="15sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+                    <Button android:id="@+id/recusar" style="@style/Botao" android:background="@drawable/botao_escuro" android:stateListAnimator="@null" android:text="@string/recusar" android:textAllCaps="false" android:textColor="@color/texto" />
+                    <Button android:id="@+id/permitir" style="@style/Botao" android:layout_marginStart="12dp" android:background="@drawable/botao_claro" android:stateListAnimator="@null" android:text="@string/permitir" android:textAllCaps="false" android:textColor="@color/fundo" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout android:id="@+id/menu" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#99000000" android:visibility="gone">
+        <LinearLayout android:layout_width="340dp" android:layout_height="wrap_content" android:layout_gravity="center" android:background="@drawable/cartao" android:clickable="true" android:focusable="false" android:orientation="vertical" android:padding="24dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityHeading="true" android:fontFamily="sans-serif-medium" android:text="@string/menu_titulo" android:textColor="@color/texto" android:textSize="20sp" />
+            <TextView android:id="@+id/menu_medidas" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/texto2" android:textSize="15sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:orientation="horizontal">
+                <Button android:id="@+id/encerrar" style="@style/Botao" android:background="@drawable/botao_escuro" android:stateListAnimator="@null" android:text="@string/encerrar" android:textAllCaps="false" android:textColor="@color/texto" />
+                <Button android:id="@+id/continuar" style="@style/Botao" android:layout_marginStart="12dp" android:background="@drawable/botao_claro" android:stateListAnimator="@null" android:text="@string/continuar" android:textAllCaps="false" android:textColor="@color/fundo" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

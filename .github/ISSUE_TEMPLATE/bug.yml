@@ -1,0 +1,42 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Obrigado por avisar. Quanto mais detalhe, mais rápido dá para corrigir. Não cole dados pessoais. Pode escrever em português, inglês ou espanhol.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Sidespan
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: aparelho
+    attributes:
+      label: Celular ou tablet e versão do Android
+      placeholder: "Galaxy M52, Android 13"
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: Windows e placa de vídeo
+      placeholder: "Windows 11 24H2, Radeon RX 7600"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez
+      description: Passo a passo até o problema aparecer.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que esperava e o que aconteceu
+      description: Se o Sidespan mostrou uma mensagem, copie o texto dela.
+    validations:
+      required: true

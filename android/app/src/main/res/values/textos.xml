@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome" translatable="false">Sidespan</string>
+    <string name="pergunta_titulo">Use this device as a monitor?</string>
+    <string name="pergunta_texto">The computer %1$s wants to show its image here and receive your touches.</string>
+    <string name="sempre">Always allow this computer</string>
+    <string name="permitir">Allow</string>
+    <string name="recusar">Decline</string>
+    <string name="conectando_titulo">Connecting to the computer</string>
+    <string name="conectando_texto">The image will appear shortly.</string>
+    <string name="sem_video_titulo">The video did not open</string>
+    <string name="sem_video_texto">This device refused the format. Choose a lower resolution on the computer.</string>
+    <string name="menu_titulo">Second monitor</string>
+    <string name="continuar">Continue</string>
+    <string name="encerrar">Stop</string>
+    <string name="dica">To open the menu, swipe from the edge and tap back.</string>
+    <string name="medidas">%1$d x %2$d, %3$d Hz</string>
+</resources>

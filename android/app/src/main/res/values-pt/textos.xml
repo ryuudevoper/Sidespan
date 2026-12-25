@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pergunta_titulo">Usar este aparelho como monitor?</string>
+    <string name="pergunta_texto">O computador %1$s quer mostrar imagem aqui e receber seus toques.</string>
+    <string name="sempre">Sempre permitir este computador</string>
+    <string name="permitir">Permitir</string>
+    <string name="recusar">Recusar</string>
+    <string name="conectando_titulo">Conectando ao computador</string>
+    <string name="conectando_texto">A imagem aparece em instantes.</string>
+    <string name="sem_video_titulo">O vídeo não abriu</string>
+    <string name="sem_video_texto">Este aparelho recusou o formato. Escolha uma resolução menor no computador.</string>
+    <string name="menu_titulo">Segundo monitor</string>
+    <string name="continuar">Continuar</string>
+    <string name="encerrar">Encerrar</string>
+    <string name="dica">Para abrir o menu, deslize a partir da borda e toque em voltar.</string>
+    <string name="medidas">%1$d x %2$d, %3$d Hz</string>
+</resources>

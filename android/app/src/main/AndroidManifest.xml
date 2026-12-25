@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nenhuma permissão: só conversa com o PC pelo cabo, através do ADB.
+     Sem LAUNCHER de propósito: quem abre é o PC, então não aparece ícone na lista de apps. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_sidespan"
+        android:label="@string/nome"
+        android:theme="@style/Sidespan">
+        <activity
+            android:name=".TelaActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="false"
+            android:turnScreenOn="true" />
+    </application>
+</manifest>

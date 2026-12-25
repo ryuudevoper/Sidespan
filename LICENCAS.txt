@@ -1,0 +1,15 @@
+Componentes de terceiros usados pelo Sidespan
+
+Phosphor Icons (https://phosphoricons.com)
+  Licença MIT. Copyright (c) 2023 Phosphor Icons
+
+egui, eframe e egui-phosphor (https://github.com/emilk/egui)
+windows-rs (https://github.com/microsoft/windows-rs)
+serde (https://serde.rs)
+  Licença MIT ou Apache 2.0.
+
+Android Debug Bridge: adb.exe, AdbWinApi.dll e AdbWinUsbApi.dll
+  Android Open Source Project, licença Apache 2.0.
+  Os avisos completos estão em adb\NOTICE.txt.
+
+O Parsec Virtual Display Driver é da Parsec e não acompanha o Sidespan.
