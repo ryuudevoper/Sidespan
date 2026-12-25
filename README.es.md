@@ -75,6 +75,7 @@ Medido en un Galaxy M52 con una Radeon RX 7600, a 1920 x 1080 y 120 Hz: unos 9 m
 - Móvil o tableta con Android 9 o posterior.
 - Un cable USB que transmita datos. Algunos cables de cargador solo cargan.
 - [Parsec Virtual Display Driver](https://github.com/nomi-san/parsec-vdd#picking-a-driver) 0.45, que crea la pantalla virtual. Es gratuito, de Parsec, y no viene con Sidespan. Si falta, el programa avisa y muestra dónde descargarlo.
+- **En Linux:** una sesión Wayland con KDE Plasma 6.7 o posterior, o GNOME 46 o posterior (el portal del escritorio crea la pantalla virtual, entrega la captura y recibe el toque), el `adb` del sistema (`android-tools` en Arch) y las bibliotecas de FFmpeg. X11 y los compositores wlroots todavía no son compatibles.
 
 ## Instalar
 
@@ -132,6 +133,19 @@ cd Sidespan
 ```
 
 El resultado queda en `pronto\Sidespan`. Para compilar también el componente del móvil, usa `.\montar.ps1 -Android` (necesita JDK 21).
+
+### Linux
+
+Necesitas Rust, `adb` (platform-tools) y las bibliotecas de desarrollo de PipeWire y FFmpeg (en Arch: `pipewire libpipewire ffmpeg pkgconf clang`).
+
+```bash
+git clone https://github.com/ryuudevoper/Sidespan.git
+cd Sidespan
+./montar-linux.sh
+./pronto/Sidespan-linux-x64/instalar.sh
+```
+
+`instalar.sh` instala el programa en `~/.local/bin/sidespan`, junto con el icono y el acceso en el menú de aplicaciones. El paquete también queda en `pronto/Sidespan-linux-x64.tar.gz`. En Linux la posición de la pantalla virtual la elige el gestor de pantallas del escritorio, y el ajuste "Portrait" alterna entre horizontal y vertical. El toque va por el portal del escritorio; en KDE actúa como puntero (clic, arrastrar y desplazar con dos dedos). La primera vez el portal pide permiso; marca "Permitir sin preguntar" para no repetirlo.
 
 ## Contribuir
 

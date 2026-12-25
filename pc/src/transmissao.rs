@@ -79,8 +79,12 @@ fn conduzir(cano: &TcpStream, ctl: &Controle) -> Result<Fim, String> {
     if let Some(f) = esperar_resposta(&mut leitura, ctl)? { return Ok(f); }
     let _ = leitura.set_read_timeout(None);
 
-    let e = |e: windows::core::Error| format!("{} {}", t("A placa de vídeo recusou a operação:", "The graphics card refused the operation:", "La tarjeta gráfica rechazó la operación:"), e.message());
-    let gpu = Gpu::abrir().map_err(e)?;
+    let gpu = Gpu::abrir().map_err(erro_placa)?;
+    #[cfg(target_os = "linux")]
+    let mut orientacao = ctl.ajustes.lock().unwrap().em_pe;
+    #[cfg(target_os = "linux")]
+    let mut tela = Some(TelaVirtual::criar(gpu.luid, crate::tela_virtual::tamanho_desejado(orientacao))?);
+    #[cfg(windows)]
     let tela = TelaVirtual::criar(gpu.luid)?;
     let cabo = Arc::new(Cabo::default());
     let toques: Arc<Mutex<Option<Sender<Vec<Dedo>>>>> = Default::default();
@@ -91,7 +95,18 @@ fn conduzir(cano: &TcpStream, ctl: &Controle) -> Result<Fim, String> {
 
     let fim = (|| loop {
         let aj = ctl.ajustes.lock().unwrap().clone();
-        if let Some(f) = trecho(cano, ctl, &gpu, &tela, &ola, &aj, &cabo, &toques)? { return Ok(f); }
+        #[cfg(target_os = "linux")]
+        if aj.em_pe != orientacao {
+            *toques.lock().unwrap() = None;
+            tela = None;
+            orientacao = aj.em_pe;
+            tela = Some(TelaVirtual::criar(gpu.luid, crate::tela_virtual::tamanho_desejado(orientacao))?);
+        }
+        #[cfg(target_os = "linux")]
+        let tela = tela.as_ref().unwrap();
+        #[cfg(windows)]
+        let tela = &tela;
+        if let Some(f) = trecho(cano, ctl, &gpu, tela, &ola, &aj, &cabo, &toques)? { return Ok(f); }
     })();
     let _ = cano.shutdown(Shutdown::Both);
     *toques.lock().unwrap() = None;
@@ -146,31 +161,42 @@ fn escutar(mut s: TcpStream, cabo: &Cabo, toques: &Mutex<Option<Sender<Vec<Dedo>
 /// Transmite com uma configuração fixa. `None` = algo mudou e o trecho deve ser remontado.
 #[allow(clippy::too_many_arguments)]
 fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: &Ola, aj: &Ajustes, cabo: &Arc<Cabo>, toques: &Mutex<Option<Sender<Vec<Dedo>>>>) -> Result<Option<Fim>, String> {
-    let e = |e: windows::core::Error| format!("{} {}", t("A placa de vídeo recusou a operação:", "The graphics card refused the operation:", "La tarjeta gráfica rechazó la operación:"), e.message());
     let exata = (ola.largura.max(ola.altura) & !1, ola.largura.min(ola.altura) & !1);
     let pedido = match aj.resolucao { Resolucao::Exata => exata, Resolucao::FullHd => (1920, 1080), Resolucao::Hd => (1280, 720) };
     let fps = aj.fps.min(ola.hz.max(30));
     let tam = tela.configurar(pedido, fps, aj.em_pe, aj.lugar)?;
+    #[cfg(windows)]
     let (monitor, area) = tela.monitor().ok_or(t("A tela virtual sumiu.", "The virtual display is gone.", "La pantalla virtual desapareció."))?;
+    #[cfg(target_os = "linux")]
+    let monitor = tela.monitor().ok_or(t("A tela virtual sumiu.", "The virtual display is gone.", "La pantalla virtual desapareció."))?;
     // H.265 é mais nítido e mais rápido; o H.264 cobre placas e celulares antigos.
     let codec = if ola.h265 && codificador::existe(gpu, Codec::H265) { Codec::H265 } else { Codec::H264 };
 
-    let cap = Captura::abrir(gpu, monitor, fps).map_err(e)?;
-    let mut conv = Conversor::novo(gpu, cap.tamanho, tam, fps).map_err(e)?;
+    let cap = Captura::abrir(gpu, monitor, fps).map_err(erro_placa)?;
+    let mut conv = Conversor::novo(gpu, cap.tamanho, tam, fps).map_err(erro_placa)?;
     p::escrever(&mut &*cano, p::CONFIG, 0, agora(), &p::config(codec == Codec::H265, tam, fps, aj.toque)).map_err(|e| e.to_string())?;
     (ctl.avisa_tela)(Tela { tamanho: tam, fps, exata: tam.0.max(tam.1) == exata.0 && tam.0.min(tam.1) == exata.1, nativa: exata, hz_celular: ola.hz });
 
     let alvo = aj.kbps(tam);
     let mut kbps = alvo;
     let (saida, c) = (cano.try_clone().map_err(|e| e.to_string())?, cabo.clone());
-    let cod = Codificador::novo(gpu, &Config { codec, tamanho: tam, fps, kbps }, move |q| {
+    #[allow(unused_mut)]
+    let mut cod = Codificador::novo(gpu, &Config { codec, tamanho: tam, fps, kbps }, move |q| {
         c.bytes.fetch_add(q.dados.len() as u64, Relaxed);
         if p::escrever(&mut &saida, p::VIDEO, if q.chave { p::MARCA_CHAVE } else { 0 }, q.tempo, &q.dados).is_err() { c.caiu.store(true, Relaxed); }
-    }).map_err(e)?;
+    }).map_err(erro_placa)?;
 
+    #[cfg(windows)]
+    let _ = &area;
     *toques.lock().unwrap() = aj.toque.then(|| {
         let (envia, recebe) = channel();
+        #[cfg(windows)]
         std::thread::spawn(move || crate::toque::atender(recebe, area));
+        #[cfg(target_os = "linux")]
+        {
+            let portal = tela.portal.clone();
+            std::thread::spawn(move || crate::toque::atender(recebe, portal));
+        }
         envia
     });
     cabo.voando.lock().unwrap().clear();
@@ -190,7 +216,7 @@ fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: 
 
         // Com um quadro na mão, só espera a vez dele; se chegar outro antes, vai o mais novo.
         let prazo = if pendente { Duration::from_nanos((vez - agora()).clamp(0, ritmo) as u64 * 100) } else { Duration::from_millis(100) };
-        match cap.esperar(prazo).map_err(e)? {
+        match cap.esperar(prazo).map_err(erro_placa)? {
             Quadro::Novo { tempo: novo } => { (tempo, pendente, reforcos) = (novo, true, 0); }
             // Tela parada: alguns reenvios fazem o texto chegar à nitidez máxima, depois silêncio total.
             Quadro::Parado if !pendente && reforcos < 6 => { (tempo, pendente, reforcos) = (agora(), true, reforcos + 1); }
@@ -214,9 +240,9 @@ fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: 
                 std::thread::sleep(Duration::from_millis(2));
             } else {
                 let chave = cabo.pede_chave.swap(false, Relaxed);
-                let nv12 = conv.converter(&cap.textura).map_err(e)?;
+                let nv12 = conv.converter(&cap.textura).map_err(erro_placa)?;
                 cabo.voando.lock().unwrap().push_back(tempo);
-                if cod.enviar(&nv12, tempo, chave).map_err(e)? {
+                if cod.enviar(&nv12, tempo, chave).map_err(erro_placa)? {
                     pendente = false;
                     // Mantém a cadência certa; depois de uma pausa, recomeça do agora em vez de correr atrás.
                     vez = (vez + ritmo).max(agora() - ritmo);
@@ -247,6 +273,11 @@ fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: 
             if novo != *aj { return Ok(None); }
         }
     }
+}
+
+/// Texto comum para falhas de captura, conversão, codificação e tela virtual.
+fn erro_placa(e: impl std::fmt::Display) -> String {
+    format!("{} {e}", t("A placa de vídeo recusou a operação:", "The graphics card refused the operation:", "La tarjeta gráfica rechazó la operación:"))
 }
 
 /// Cai rápido quando o cabo engasga e volta devagar quando ele se mantém bom.

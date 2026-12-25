@@ -17,8 +17,8 @@ pub const VERMELHO: Color32 = Color32::from_rgb(0xF8, 0x71, 0x71);
 pub fn normal(t: f32) -> FontId { FontId::new(t, FontFamily::Proportional) }
 pub fn forte(t: f32) -> FontId { FontId::new(t, FontFamily::Name("forte".into())) }
 
-pub fn aplicar(ctx: &egui::Context) {
-    let mut f = FontDefinitions::empty();
+#[cfg(windows)]
+fn fontes_do_sistema(f: &mut FontDefinitions) {
     let pasta = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap_or("C:\\Windows".into())).join("Fonts");
     // A fonte do próprio Windows: nada para embutir, e o texto fica igual ao resto do sistema.
     for (nome, arquivos) in [("texto", ["segoeui.ttf", "arial.ttf"]), ("negrito", ["seguisb.ttf", "arialbd.ttf"])] {
@@ -28,6 +28,38 @@ pub fn aplicar(ctx: &egui::Context) {
             f.families.entry(familia).or_default().push(nome.into());
         }
     }
+}
+
+#[cfg(target_os = "linux")]
+fn fonte_do_sistema(pedido: &str) -> Option<Vec<u8>> {
+    let saida = std::process::Command::new("fc-match").args(["-f", "%{file}", pedido]).output().ok()?;
+    if !saida.status.success() { return None; }
+    let caminho = String::from_utf8_lossy(&saida.stdout).trim().to_string();
+    if caminho.is_empty() { return None; }
+    std::fs::read(caminho).ok()
+}
+
+#[cfg(target_os = "linux")]
+fn fontes_do_sistema(f: &mut FontDefinitions) {
+    // A fonte escolhida pelo fontconfig do sistema; se faltar, fica a fonte embutida do egui.
+    let regular = fonte_do_sistema("sans");
+    let negrito = fonte_do_sistema("sans:bold").or_else(|| regular.clone());
+    if let Some(b) = regular {
+        f.font_data.insert("texto".into(), FontData::from_owned(b).into());
+        f.families.insert(FontFamily::Proportional, vec!["texto".into()]);
+    }
+    if let Some(b) = negrito {
+        f.font_data.insert("negrito".into(), FontData::from_owned(b).into());
+        f.families.insert(FontFamily::Name("forte".into()), vec!["negrito".into()]);
+    }
+}
+
+pub fn aplicar(ctx: &egui::Context) {
+    #[cfg(windows)]
+    let mut f = FontDefinitions::empty();
+    #[cfg(target_os = "linux")]
+    let mut f = FontDefinitions::default();
+    fontes_do_sistema(&mut f);
     egui_phosphor::add_to_fonts(&mut f, egui_phosphor::Variant::Regular);
     f.families.entry(FontFamily::Name("forte".into())).or_default().push("phosphor".into());
     let mono = f.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
@@ -50,9 +82,15 @@ pub fn aplicar(ctx: &egui::Context) {
 }
 
 /// Respeita "Efeitos de animação" desligado nas configurações de acessibilidade do Windows.
+#[cfg(windows)]
 fn animacoes_ligadas() -> bool {
     use windows::Win32::UI::WindowsAndMessaging::*;
     let mut v = windows::core::BOOL(1);
     unsafe { let _ = SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut v as *mut _ as _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)); }
     v.as_bool()
+}
+
+#[cfg(target_os = "linux")]
+fn animacoes_ligadas() -> bool {
+    true
 }
