@@ -75,6 +75,7 @@ Measured on a Galaxy M52 with a Radeon RX 7600, at 1920 x 1080 and 120 Hz: about
 - A phone or tablet with Android 9 or newer.
 - A USB cable that carries data. Some charger cables only charge.
 - [Parsec Virtual Display Driver](https://github.com/nomi-san/parsec-vdd#picking-a-driver) 0.45, which creates the virtual display. It is free, made by Parsec, and not bundled with Sidespan. If it is missing, the program tells you and shows where to get it.
+- **On Linux:** a Wayland session with KDE Plasma 6.7 or newer, or GNOME 46 or newer (the desktop portal creates the virtual monitor, delivers the capture and receives touch input), the system `adb` (`android-tools` on Arch) and the FFmpeg libraries. X11 and wlroots compositors are not supported yet.
 
 ## Install
 
@@ -132,6 +133,19 @@ cd Sidespan
 ```
 
 The result is in `pronto\Sidespan`. To build the phone component as well, use `.\montar.ps1 -Android` (needs JDK 21).
+
+### Linux
+
+You need Rust, `adb` (platform-tools) and the PipeWire and FFmpeg development libraries (on Arch: `pipewire libpipewire ffmpeg pkgconf clang`).
+
+```bash
+git clone https://github.com/ryuudevoper/Sidespan.git
+cd Sidespan
+./montar-linux.sh
+./pronto/Sidespan-linux-x64/instalar.sh
+```
+
+`instalar.sh` installs the binary as `~/.local/bin/sidespan`, plus the icon and the app-menu entry. The package is also written to `pronto/Sidespan-linux-x64.tar.gz`. On Linux the virtual monitor's position is chosen by the desktop's display manager, and the "Portrait" setting switches between landscape and portrait. Touch goes through the desktop portal; on KDE it acts as a pointer (click, drag, and two-finger scroll). The first time, the portal asks for permission; tick "Allow without asking" to avoid repeating it.
 
 ```
 pc/           Windows program, in Rust

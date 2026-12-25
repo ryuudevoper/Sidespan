@@ -5,7 +5,9 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+#[cfg(windows)]
 use windows::Win32::Devices::DeviceAndDriverInstallation::*;
+#[cfg(windows)]
 use windows::core::w;
 
 use crate::adb::{self, Aparelho, Dispositivo};
@@ -213,7 +215,7 @@ impl Laco {
         let ctl = Arc::new(Controle {
             parar: AtomicBool::new(false),
             ajustes: Mutex::new(self.ajustes.clone()),
-            pc: (self.memoria.pc, std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows".into())),
+            pc: (self.memoria.pc, nome_pc()),
             avisa_espera: Box::new(move || a1(&|p| p.fase = Fase::Confirmar)),
             avisa_tela: Box::new(move |t| a2(&|p| { p.tela = Some(t); p.fase = Fase::Transmitindo; })),
             avisa_medidas: Box::new(move |m| a3(&|p| p.medidas = m)),
@@ -221,6 +223,7 @@ impl Laco {
         self.ativa = Some(ctl.clone());
         let fila = self.fila.clone();
         std::thread::spawn(move || {
+            #[cfg(windows)]
             unsafe { let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED); }
             let fim = (|| {
                 if d.versao_app.is_none_or(|v| v < VERSAO_APP) {
@@ -279,7 +282,20 @@ fn conectar(serie: &str, ctl: &Controle) -> Result<std::net::TcpStream, Fim> {
     Err(Fim::Falhou(t("O celular não abriu a tela do Sidespan. Desbloqueie e tente de novo.", "The phone did not open the Sidespan screen. Unlock it and try again.", "El móvil no abrió la pantalla de Sidespan. Desbloquéalo e inténtalo de nuevo.").into()))
 }
 
+#[cfg(windows)]
+fn nome_pc() -> String {
+    std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Windows".into())
+}
+
+#[cfg(target_os = "linux")]
+fn nome_pc() -> String {
+    std::env::var("HOSTNAME").ok().filter(|s| !s.is_empty())
+        .or_else(|| std::fs::read_to_string("/etc/hostname").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()))
+        .unwrap_or_else(|| "Linux".into())
+}
+
 /// Sem ADB: descobre se há um celular no USB (depuração desligada) ou nada (sem cabo, ou cabo só de carga).
+#[cfg(windows)]
 fn sem_adb() -> Fase {
     const MARCAS: [(&str, Marca); 10] = [
         ("VID_04E8", Marca::Samsung), ("VID_2717", Marca::Xiaomi), ("VID_18D1", Marca::Outra), ("VID_22B8", Marca::Outra), ("VID_12D1", Marca::Outra),
@@ -297,4 +313,23 @@ fn sem_adb() -> Fase {
         let ids = String::from_utf16_lossy(&b).to_uppercase();
         MARCAS.iter().find(|(m, _)| ids.contains(m)).map_or(Fase::SemCelular, |(_, m)| Fase::SemDepuracao(*m))
     }
+}
+
+/// Sem ADB: procura um celular das mesmas marcas nas interfaces USB do sistema.
+#[cfg(target_os = "linux")]
+fn sem_adb() -> Fase {
+    const MARCAS: [(&str, Marca); 10] = [
+        ("VID_04E8", Marca::Samsung), ("VID_2717", Marca::Xiaomi), ("VID_18D1", Marca::Outra), ("VID_22B8", Marca::Outra), ("VID_12D1", Marca::Outra),
+        ("VID_1004", Marca::Outra), ("VID_2A70", Marca::Outra), ("VID_22D9", Marca::Outra), ("VID_2D95", Marca::Outra), ("VID_0FCE", Marca::Outra),
+    ];
+    if crate::tela_virtual::depuracao_no_cabo() { return Fase::Iniciando; }
+    let Ok(pasta) = std::fs::read_dir("/sys/bus/usb/devices") else { return Fase::SemCelular };
+    for entrada in pasta.flatten() {
+        let Ok(vid) = std::fs::read_to_string(entrada.path().join("idVendor")) else { continue };
+        let id = format!("VID_{}", vid.trim().to_uppercase());
+        if let Some((_, marca)) = MARCAS.iter().find(|(m, _)| *m == id) {
+            return Fase::SemDepuracao(*marca);
+        }
+    }
+    Fase::SemCelular
 }

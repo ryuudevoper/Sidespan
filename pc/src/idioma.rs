@@ -1,10 +1,26 @@
-//! Textos em português, inglês e espanhol, conforme o idioma do Windows.
+//! Textos em português, inglês e espanhol, conforme o idioma do sistema.
 
 use std::sync::OnceLock;
-use windows::Win32::Globalization::GetUserDefaultUILanguage;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Idioma { Pt, En, Es }
+
+#[cfg(windows)]
+fn idioma_do_sistema() -> u16 {
+    // Os 10 bits baixos são a língua, sem o país.
+    unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() & 0x3ff }
+}
+
+#[cfg(target_os = "linux")]
+fn idioma_do_sistema() -> u16 {
+    // LANG/LC_ALL guardam algo como "pt_BR.UTF-8"; a língua são as duas primeiras letras.
+    let valor = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|n| std::env::var(n).ok().filter(|v| !v.is_empty())).unwrap_or_default();
+    match valor.get(..2).map(str::to_ascii_lowercase).as_deref() {
+        Some("pt") => 0x16,
+        Some("es") => 0x0a,
+        _ => 0x09,
+    }
+}
 
 fn atual() -> Idioma {
     static I: OnceLock<Idioma> = OnceLock::new();
@@ -16,8 +32,7 @@ fn atual() -> Idioma {
             Ok("es") => return Idioma::Es,
             _ => {}
         }
-        // Os 10 bits baixos são a língua, sem o país.
-        match unsafe { GetUserDefaultUILanguage() } & 0x3ff { 0x16 => Idioma::Pt, 0x0a => Idioma::Es, _ => Idioma::En }
+        match idioma_do_sistema() { 0x16 => Idioma::Pt, 0x0a => Idioma::Es, _ => Idioma::En }
     })
 }
 
