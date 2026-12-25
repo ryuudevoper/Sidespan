@@ -29,7 +29,7 @@
 <p><b>Português</b> &nbsp;|&nbsp; <a href="README.en.md">English</a> &nbsp;|&nbsp; <a href="README.es.md">Español</a></p>
 
 <br>
-<img src="docs/imagens/uso.png" width="860" alt="Sidespan em uso com um Galaxy M52 à direita do monitor">
+<img src="docs/imagens/sidespan-demo.gif" width="860" alt="Animação mostrando o Sidespan: o celular é ligado pelo cabo, vira segundo monitor e recebe uma janela arrastada do PC">
 
 <p><sub>Se o Sidespan te ajudou, deixe uma estrela no repositório: é assim que mais gente encontra o projeto.</sub></p>
 
@@ -47,6 +47,9 @@ Código aberto (MIT), sem conta, sem anúncio e sem coleta de dados. Em portugu�
 <tr>
 <td width="50%"><img src="docs/imagens/encontrado.png" alt="Aparelho encontrado, com o botão Usar como monitor"></td>
 <td width="50%"><img src="docs/imagens/depuracao.png" alt="Passo a passo para ligar a Depuração USB"></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/imagens/uso.png" width="70%" alt="Sidespan em uso com um Galaxy M52 à direita do monitor"></td>
 </tr>
 </table>
 

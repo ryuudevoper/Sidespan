@@ -29,7 +29,7 @@
 <p><a href="README.md">Português</a> &nbsp;|&nbsp; <b>English</b> &nbsp;|&nbsp; <a href="README.es.md">Español</a></p>
 
 <br>
-<img src="docs/imagens/uso-en.png" width="860" alt="Sidespan in use with a Galaxy M52 to the right of the monitor">
+<img src="docs/imagens/sidespan-demo-en.gif" width="860" alt="Animation showing Sidespan: the phone is plugged in, becomes a second monitor and receives a window dragged from the PC">
 
 <p><sub>If Sidespan helped you, leave a star: that is how more people find the project.</sub></p>
 
@@ -47,6 +47,9 @@ Open source (MIT), no account, no ads and no data collection. In English, Portug
 <tr>
 <td width="50%"><img src="docs/imagens/encontrado-en.png" alt="Device found, with the Use as monitor button"></td>
 <td width="50%"><img src="docs/imagens/depuracao-en.png" alt="Step by step to turn on USB debugging"></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/imagens/uso-en.png" width="70%" alt="Sidespan in use with a Galaxy M52 to the right of the monitor"></td>
 </tr>
 </table>
 
