@@ -10,6 +10,7 @@
 <a href="https://github.com/ryuudevoper/Sidespan/actions/workflows/ci.yml"><img alt="build" src="https://img.shields.io/github/actions/workflow/status/ryuudevoper/Sidespan/ci.yml?branch=main&label=build&logo=github&style=flat-square"></a>
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-1f6feb?style=flat-square"></a>
 <img alt="Windows 10 / 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555b66?style=flat-square">
+<a href="#linux"><img alt="Linux with Wayland" src="https://img.shields.io/badge/Linux-Wayland-555b66?logo=linux&logoColor=white&style=flat-square"></a>
 <img alt="Android 9+" src="https://img.shields.io/badge/Android-9%2B-3ddc84?logo=android&logoColor=white&style=flat-square">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-b7410e?logo=rust&logoColor=white&style=flat-square">
 <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-7f52ff?logo=kotlin&logoColor=white&style=flat-square">
