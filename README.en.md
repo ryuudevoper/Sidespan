@@ -135,6 +135,16 @@ cd Sidespan
 
 The result is in `pronto\Sidespan`. To build the phone component as well, use `.\montar.ps1 -Android` (needs JDK 21).
 
+```
+pc/           Windows program, in Rust
+  src/captura.rs        virtual display capture
+  src/codificador.rs    H.265 and H.264 encoding on the graphics card
+  src/transmissao.rs    pacing, cable adaptation and recovery
+  src/gerente.rs        device detection and connection
+android/      phone component, in Kotlin, no libraries
+instalador/   installer script (Inno Setup)
+```
+
 ### Linux
 
 You need Rust, `adb` (platform-tools) and the PipeWire and FFmpeg development libraries (on Arch: `pipewire libpipewire ffmpeg pkgconf clang`).
@@ -146,17 +156,7 @@ cd Sidespan
 ./pronto/Sidespan-linux-x64/instalar.sh
 ```
 
-`instalar.sh` installs the binary as `~/.local/bin/sidespan`, plus the icon and the app-menu entry. The package is also written to `pronto/Sidespan-linux-x64.tar.gz`. On Linux the virtual monitor's position is chosen by the desktop's display manager, and the "Portrait" setting switches between landscape and portrait. Touch goes through the desktop portal; on KDE it acts as a pointer (click, drag, and two-finger scroll). The first time, the portal asks for permission; tick "Allow without asking" to avoid repeating it.
-
-```
-pc/           Windows program, in Rust
-  src/captura.rs        virtual display capture
-  src/codificador.rs    H.265 and H.264 encoding on the graphics card
-  src/transmissao.rs    pacing, cable adaptation and recovery
-  src/gerente.rs        device detection and connection
-android/      phone component, in Kotlin, no libraries
-instalador/   installer script (Inno Setup)
-```
+`instalar.sh` installs the binary as `~/.local/bin/sidespan`, plus the icon and the app-menu entry. The package is also written to `pronto/Sidespan-linux-x64.tar.gz`. On Linux the virtual monitor's position is chosen by the desktop's display manager, and the "Portrait" setting switches between landscape and portrait. Touch goes through the desktop portal; on KDE it acts as a pointer (click, drag, and two-finger scroll). For now, the portal asks for permission on every connection and when you change the orientation.
 
 ## Contributing
 

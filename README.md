@@ -135,6 +135,16 @@ cd Sidespan
 
 O resultado fica em `pronto\Sidespan`. Para compilar também o componente do celular, use `.\montar.ps1 -Android` (precisa do JDK 21).
 
+```
+pc/           programa do Windows, em Rust
+  src/captura.rs        captura da tela virtual
+  src/codificador.rs    compressão H.265 e H.264 na placa de vídeo
+  src/transmissao.rs    ritmo, adaptação ao cabo e recuperação
+  src/gerente.rs        detecção do aparelho e conexão
+android/      componente do celular, em Kotlin, sem bibliotecas
+instalador/   script do instalador (Inno Setup)
+```
+
 ### Linux
 
 Precisa do Rust, do `adb` (platform-tools) e das bibliotecas de desenvolvimento do PipeWire e do FFmpeg (no Arch: `pipewire libpipewire ffmpeg pkgconf clang`).
@@ -146,17 +156,7 @@ cd Sidespan
 ./pronto/Sidespan-linux-x64/instalar.sh
 ```
 
-O `instalar.sh` coloca o programa em `~/.local/bin/sidespan`, o ícone e o atalho no menu de aplicativos. O pacote também fica em `pronto/Sidespan-linux-x64.tar.gz`. No Linux, a posição do monitor virtual é escolhida pelo gerenciador de telas do desktop, e o ajuste "Em pé" troca entre paisagem e retrato. O toque funciona pelo portal do desktop; no KDE o toque vira ponteiro (clicar, arrastar e rolar com dois dedos). Na primeira vez o portal pede permissão; marque "Permitir sem perguntar" para não repetir.
-
-```
-pc/           programa do Windows, em Rust
-  src/captura.rs        captura da tela virtual
-  src/codificador.rs    compressão H.265 e H.264 na placa de vídeo
-  src/transmissao.rs    ritmo, adaptação ao cabo e recuperação
-  src/gerente.rs        detecção do aparelho e conexão
-android/      componente do celular, em Kotlin, sem bibliotecas
-instalador/   script do instalador (Inno Setup)
-```
+O `instalar.sh` coloca o programa em `~/.local/bin/sidespan`, o ícone e o atalho no menu de aplicativos. O pacote também fica em `pronto/Sidespan-linux-x64.tar.gz`. No Linux, a posição do monitor virtual é escolhida pelo gerenciador de telas do desktop, e o ajuste "Em pé" troca entre paisagem e retrato. O toque funciona pelo portal do desktop; no KDE o toque vira ponteiro (clicar, arrastar e rolar com dois dedos). Por enquanto, o portal pede permissão a cada conexão e quando você muda a orientação.
 
 ## Contribuir
 

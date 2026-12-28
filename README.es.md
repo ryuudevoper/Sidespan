@@ -146,7 +146,7 @@ cd Sidespan
 ./pronto/Sidespan-linux-x64/instalar.sh
 ```
 
-`instalar.sh` instala el programa en `~/.local/bin/sidespan`, junto con el icono y el acceso en el menú de aplicaciones. El paquete también queda en `pronto/Sidespan-linux-x64.tar.gz`. En Linux la posición de la pantalla virtual la elige el gestor de pantallas del escritorio, y el ajuste "Portrait" alterna entre horizontal y vertical. El toque va por el portal del escritorio; en KDE actúa como puntero (clic, arrastrar y desplazar con dos dedos). La primera vez el portal pide permiso; marca "Permitir sin preguntar" para no repetirlo.
+`instalar.sh` instala el programa en `~/.local/bin/sidespan`, junto con el icono y el acceso en el menú de aplicaciones. El paquete también queda en `pronto/Sidespan-linux-x64.tar.gz`. En Linux la posición de la pantalla virtual la elige el gestor de pantallas del escritorio, y el ajuste "Vertical" alterna entre horizontal y vertical. El toque va por el portal del escritorio; en KDE actúa como puntero (clic, arrastrar y desplazar con dos dedos). Por ahora, el portal pide permiso en cada conexión y cuando cambias la orientación.
 
 ## Contribuir
 
