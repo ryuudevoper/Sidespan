@@ -79,6 +79,8 @@ fn conduzir(cano: &TcpStream, ctl: &Controle) -> Result<Fim, String> {
     if let Some(f) = esperar_resposta(&mut leitura, ctl)? { return Ok(f); }
     let _ = leitura.set_read_timeout(None);
 
+    #[cfg(windows)]
+    let _pontual = crate::relogio::Pontual::ligar();
     let gpu = Gpu::abrir().map_err(erro_placa)?;
     #[cfg(target_os = "linux")]
     let mut orientacao = ctl.ajustes.lock().unwrap().em_pe;
@@ -165,13 +167,14 @@ fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: 
     let pedido = match aj.resolucao { Resolucao::Exata => exata, Resolucao::FullHd => (1920, 1080), Resolucao::Hd => (1280, 720) };
     let fps = aj.fps.min(ola.hz.max(30));
     let tam = tela.configurar(pedido, fps, aj.em_pe, aj.lugar)?;
-    #[cfg(windows)]
-    let (monitor, area) = tela.monitor().ok_or(t("A tela virtual sumiu.", "The virtual display is gone.", "La pantalla virtual desapareció."))?;
     #[cfg(target_os = "linux")]
     let monitor = tela.monitor().ok_or(t("A tela virtual sumiu.", "The virtual display is gone.", "La pantalla virtual desapareció."))?;
     // H.265 é mais nítido e mais rápido; o H.264 cobre placas e celulares antigos.
     let codec = if ola.h265 && codificador::existe(gpu, Codec::H265) { Codec::H265 } else { Codec::H264 };
 
+    #[cfg(windows)]
+    let (cap, area) = capturar(gpu, tela, fps)?;
+    #[cfg(target_os = "linux")]
     let cap = Captura::abrir(gpu, monitor, fps).map_err(erro_placa)?;
     let mut conv = Conversor::novo(gpu, cap.tamanho, tam, fps).map_err(erro_placa)?;
     p::escrever(&mut &*cano, p::CONFIG, 0, agora(), &p::config(codec == Codec::H265, tam, fps, aj.toque)).map_err(|e| e.to_string())?;
@@ -186,8 +189,6 @@ fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: 
         if p::escrever(&mut &saida, p::VIDEO, if q.chave { p::MARCA_CHAVE } else { 0 }, q.tempo, &q.dados).is_err() { c.caiu.store(true, Relaxed); }
     }).map_err(erro_placa)?;
 
-    #[cfg(windows)]
-    let _ = &area;
     *toques.lock().unwrap() = aj.toque.then(|| {
         let (envia, recebe) = channel();
         #[cfg(windows)]
@@ -271,6 +272,21 @@ fn trecho(cano: &TcpStream, ctl: &Controle, gpu: &Gpu, tela: &TelaVirtual, ola: 
 
             let novo = ctl.ajustes.lock().unwrap().clone();
             if novo != *aj { return Ok(None); }
+        }
+    }
+}
+
+/// Depois de mudar a tela virtual de lugar ou de tamanho, o Windows já mostra a área nova, mas a captura
+/// leva até uns 300 ms para reconhecer o monitor. Ela só está pronta quando aceita abrir.
+#[cfg(windows)]
+fn capturar(gpu: &Gpu, tela: &TelaVirtual, fps: u32) -> Result<(Captura, windows::Win32::Foundation::RECT), String> {
+    let inicio = Instant::now();
+    loop {
+        let (monitor, area) = tela.monitor().ok_or(t("A tela virtual sumiu.", "The virtual display is gone.", "La pantalla virtual desapareció."))?;
+        match Captura::abrir(gpu, monitor, fps) {
+            Ok(c) => return Ok((c, area)),
+            Err(e) if e.code() == windows::Win32::Foundation::E_INVALIDARG && inicio.elapsed() < Duration::from_secs(4) => std::thread::sleep(Duration::from_millis(20)),
+            Err(e) => return Err(erro_placa(e)),
         }
     }
 }
