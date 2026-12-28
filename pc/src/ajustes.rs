@@ -1,4 +1,5 @@
-//! Preferências do usuário, guardadas em %APPDATA%\Sidespan\ajustes.json.
+//! Preferências do usuário, guardadas em %APPDATA%\Sidespan (Windows) ou
+//! $XDG_CONFIG_HOME/sidespan (Linux).
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -30,8 +31,34 @@ impl Default for Ajustes {
     }
 }
 
+#[cfg(windows)]
 fn arquivo(nome: &str) -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("APPDATA")?).join("Sidespan").join(nome))
+}
+
+#[cfg(target_os = "linux")]
+fn arquivo(nome: &str) -> Option<PathBuf> {
+    let base = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|c| PathBuf::from(c).join(".config")))?;
+    Some(base.join("sidespan").join(nome))
+}
+
+#[cfg(windows)]
+fn aleatorio() -> u128 {
+    windows::core::GUID::new().map(|g| g.to_u128()).unwrap_or(1)
+}
+
+#[cfg(target_os = "linux")]
+fn aleatorio() -> u128 {
+    use std::io::Read;
+    let mut b = [0u8; 16];
+    let ok = std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).is_ok();
+    if !ok {
+        let agora = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(1);
+        b = agora.to_le_bytes();
+    }
+    let v = u128::from_le_bytes(b);
+    if v == 0 { 1 } else { v }
 }
 
 fn guardar(nome: &str, v: &impl Serialize) {
@@ -58,7 +85,7 @@ impl Memoria {
     pub fn ler() -> Memoria {
         let mut m: Memoria = carregar("aparelhos.json").unwrap_or_default();
         if m.pc == 0 {
-            m.pc = windows::core::GUID::new().map(|g| g.to_u128()).unwrap_or(1);
+            m.pc = aleatorio();
             guardar("aparelhos.json", &m);
         }
         m

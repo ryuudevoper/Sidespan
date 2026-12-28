@@ -3,7 +3,6 @@
 
 use std::io::{self, Read, Write};
 use std::net::{Ipv4Addr, TcpStream};
-use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -12,6 +11,7 @@ use std::time::Duration;
 use crate::idioma::t;
 
 const PORTA: u16 = 5037;
+#[cfg(windows)]
 const SEM_JANELA: u32 = 0x08000000;
 /// Fomos nós que ligamos o servidor? Se não, ele é de outro programa e fica como está.
 static NOSSO: AtomicBool = AtomicBool::new(false);
@@ -21,11 +21,48 @@ pub struct Aparelho { pub serie: String, pub estado: String }
 
 fn falha(t: impl Into<String>) -> io::Error { io::Error::other(t.into()) }
 
+#[cfg(windows)]
 fn executavel() -> Option<PathBuf> {
     let junto = std::env::current_exe().ok()?.parent()?.join("adb").join("adb.exe");
     if junto.exists() { return Some(junto); }
     let sdk = PathBuf::from(std::env::var_os("ANDROID_HOME")?).join("platform-tools").join("adb.exe");
     sdk.exists().then_some(sdk)
+}
+
+#[cfg(target_os = "linux")]
+fn executavel() -> Option<PathBuf> {
+    let mut candidatos: Vec<PathBuf> = Vec::new();
+    if let Some(pasta) = std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from)) {
+        candidatos.push(pasta.join("adb"));
+        candidatos.push(pasta.join("adb").join("adb"));
+    }
+    if let Some(sdk) = std::env::var_os("ANDROID_HOME") {
+        candidatos.push(PathBuf::from(&sdk).join("platform-tools").join("adb"));
+        candidatos.push(PathBuf::from(&sdk).join("adb"));
+    }
+    if let Some(casa) = std::env::var_os("HOME") {
+        let casa = PathBuf::from(casa);
+        candidatos.push(casa.join("Android/Sdk/platform-tools/adb"));
+        candidatos.push(casa.join(".local/share/android-platform-tools/adb"));
+    }
+    if let Some(path) = std::env::var_os("PATH") {
+        for pasta in std::env::split_paths(&path) {
+            candidatos.push(pasta.join("adb"));
+        }
+    }
+    candidatos.into_iter().find(|c| c.is_file())
+}
+
+#[cfg(windows)]
+fn processo(exe: &std::path::Path) -> Command {
+    let mut c = Command::new(exe);
+    std::os::windows::process::CommandExt::creation_flags(&mut c, SEM_JANELA);
+    c
+}
+
+#[cfg(target_os = "linux")]
+fn processo(exe: &std::path::Path) -> Command {
+    Command::new(exe)
 }
 
 fn abrir() -> io::Result<TcpStream> {
@@ -37,8 +74,14 @@ fn abrir() -> io::Result<TcpStream> {
 /// Garante que o servidor está no ar.
 pub fn ligar() -> io::Result<()> {
     if abrir().is_ok() { return Ok(()); }
-    let exe = executavel().ok_or_else(|| falha(t("O arquivo adb.exe não foi encontrado na pasta do Sidespan.", "adb.exe was not found in the Sidespan folder.", "No se encontró adb.exe en la carpeta de Sidespan.")))?;
-    Command::new(exe).arg("start-server").creation_flags(SEM_JANELA).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status()?;
+    let exe = executavel().ok_or_else(|| {
+        #[cfg(windows)]
+        let texto = t("O arquivo adb.exe não foi encontrado na pasta do Sidespan.", "adb.exe was not found in the Sidespan folder.", "No se encontró adb.exe en la carpeta de Sidespan.");
+        #[cfg(target_os = "linux")]
+        let texto = t("O adb não foi encontrado. Instale o android-tools ou o platform-tools do Android SDK.", "adb was not found. Install android-tools or the Android SDK platform-tools.", "No se encontró adb. Instala android-tools o las platform-tools del SDK de Android.");
+        falha(texto)
+    })?;
+    processo(&exe).arg("start-server").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status()?;
     NOSSO.store(true, Relaxed);
     abrir().map(drop)
 }

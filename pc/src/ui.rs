@@ -1,6 +1,8 @@
 //! Janela principal.
 
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::mpsc::Receiver;
+#[cfg(windows)]
+use std::sync::mpsc::channel;
 use std::time::Duration;
 
 use eframe::egui::{self, Align2, Color32, Rect, RichText, Stroke, StrokeKind, Ui, pos2, vec2};
@@ -33,6 +35,7 @@ impl App {
 
     fn mandar(&self, o: Ordem) { self.gerente.mandar(o); }
 
+    #[cfg(windows)]
     fn ativar_exata(&mut self, nativa: (u32, u32), ctx: &egui::Context) {
         let (envia, recebe) = channel();
         self.elevacao = Some(recebe);
@@ -95,7 +98,11 @@ impl App {
             Opcao { valor: Qualidade::Maxima, texto: t("Máxima", "Maximum", "Máxima"), livre: true },
         ]);
         ui.add_space(24.0);
-        interruptor(ui, t("Toque na tela", "Touch", "Pantalla táctil"), t("Os dedos viram toque no Windows", "Your fingers become touch in Windows", "Tus dedos funcionan como toque en Windows"), &mut a.toque);
+        #[cfg(windows)]
+        let detalhe_toque = t("Os dedos viram toque no Windows", "Your fingers become touch in Windows", "Tus dedos funcionan como toque en Windows");
+        #[cfg(target_os = "linux")]
+        let detalhe_toque = t("Os dedos viram toque no computador", "Your fingers become touch on the computer", "Tus dedos funcionan como toque en el ordenador");
+        interruptor(ui, t("Toque na tela", "Touch", "Pantalla táctil"), detalhe_toque, &mut a.toque);
         ui.add_space(14.0);
         interruptor(ui, t("Conectar sozinho", "Connect automatically", "Conectar automáticamente"), t("Com aparelhos que você já usou", "For devices you have already used", "Con dispositivos que ya usaste"), &mut a.automatico);
         if *a != antes {
@@ -149,6 +156,7 @@ impl App {
                 Fase::Transmitindo => botao(ui, i::STOP, t("Parar", "Stop", "Detener"), false).clicked().then_some(Ordem::Parar),
                 Fase::Erro(_) => botao(ui, i::ARROW_CLOCKWISE, t("Tentar de novo", "Try again", "Intentar de nuevo"), true).clicked().then_some(Ordem::Usar),
                 Fase::SemDriver => {
+                    #[cfg(windows)]
                     if botao(ui, i::DOWNLOAD_SIMPLE, t("Ver como instalar", "See how to install", "Ver cómo instalar"), true).clicked() {
                         ui.ctx().open_url(egui::OpenUrl::new_tab("https://github.com/nomi-san/parsec-vdd#picking-a-driver"));
                     }
@@ -160,6 +168,7 @@ impl App {
                 self.recado = None;
                 self.mandar(o);
             }
+            #[cfg(windows)]
             if let Some(tela) = p.tela.filter(|x| p.fase == Fase::Transmitindo && !x.exata && self.ajustes.resolucao == Resolucao::Exata) {
                 let r = botao(ui, i::ARROWS_OUT, &format!("{} {} x {}", t("Ativar", "Enable", "Activar"), tela.nativa.0, tela.nativa.1), true)
                     .on_hover_text(t("O Windows pede permissão uma vez para cadastrar a resolução do celular", "Windows asks for permission once to register the phone's resolution", "Windows pide permiso una vez para registrar la resolución del móvil"));
@@ -275,10 +284,21 @@ fn textos(p: &Painel) -> (String, String) {
             let d = p.tela.map_or(String::new(), |x| format!("{} x {}, {} Hz. {}", x.tamanho.0, x.tamanho.1, x.fps, t("Arraste janelas para lá como em qualquer monitor.", "Drag windows there like on any monitor.", "Arrastra ventanas allí como en cualquier monitor.")));
             (format!("{nome} {}", t("é seu segundo monitor", "is your second monitor", "es tu segundo monitor")), d)
         }
-        Fase::SemDriver => par(t("Falta o driver de tela virtual", "The virtual display driver is missing", "Falta el controlador de pantalla virtual"),
-            t("Instale o Parsec Virtual Display Driver 0.45. O Sidespan percebe sozinho quando terminar.", "Install Parsec Virtual Display Driver 0.45. Sidespan notices on its own when it is done.", "Instala Parsec Virtual Display Driver 0.45. Sidespan lo detecta solo al terminar.")),
+        Fase::SemDriver => texto_sem_driver(),
         Fase::Erro(e) => (t("Não deu certo desta vez", "That did not work", "Esta vez no funcionó").into(), e.clone()),
     }
+}
+
+#[cfg(windows)]
+fn texto_sem_driver() -> (String, String) {
+    (t("Falta o driver de tela virtual", "The virtual display driver is missing", "Falta el controlador de pantalla virtual").into(),
+     t("Instale o Parsec Virtual Display Driver 0.45. O Sidespan percebe sozinho quando terminar.", "Install Parsec Virtual Display Driver 0.45. Sidespan notices on its own when it is done.", "Instala Parsec Virtual Display Driver 0.45. Sidespan lo detecta solo al terminar.").into())
+}
+
+#[cfg(target_os = "linux")]
+fn texto_sem_driver() -> (String, String) {
+    (t("Este desktop não oferece monitor virtual", "This desktop does not offer a virtual monitor", "Este escritorio no ofrece una pantalla virtual").into(),
+     t("Use KDE Plasma 6.7 ou mais novo, ou GNOME 46 ou mais novo, numa sessão Wayland.", "Use KDE Plasma 6.7 or newer, or GNOME 46 or newer, in a Wayland session.", "Usa KDE Plasma 6.7 o posterior, o GNOME 46 o posterior, en una sesión Wayland.").into())
 }
 
 /// Passo a passo da Depuração USB com os nomes que cada marca usa nos menus.

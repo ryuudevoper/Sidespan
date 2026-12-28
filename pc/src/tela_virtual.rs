@@ -94,20 +94,23 @@ fn virtuais() -> Vec<(String, bool)> {
     v
 }
 
-struct Monitor { nome: String, handle: HMONITOR, area: RECT, principal: bool }
+/// O que a captura precisa do monitor virtual: o identificador e a área na área de trabalho.
+pub type Monitor = (HMONITOR, RECT);
 
-fn monitores() -> Vec<Monitor> {
+struct Tela { nome: String, handle: HMONITOR, area: RECT, principal: bool }
+
+fn monitores() -> Vec<Tela> {
     unsafe extern "system" fn um(h: HMONITOR, _: HDC, _: *mut RECT, p: LPARAM) -> BOOL {
         unsafe {
             let mut i = MONITORINFOEXW::default();
             i.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
             if GetMonitorInfoW(h, &mut i as *mut _ as *mut MONITORINFO).as_bool() {
-                (*(p.0 as *mut Vec<Monitor>)).push(Monitor { nome: texto(&i.szDevice), handle: h, area: i.monitorInfo.rcMonitor, principal: i.monitorInfo.dwFlags & 1 != 0 });
+                (*(p.0 as *mut Vec<Tela>)).push(Tela { nome: texto(&i.szDevice), handle: h, area: i.monitorInfo.rcMonitor, principal: i.monitorInfo.dwFlags & 1 != 0 });
             }
         }
         true.into()
     }
-    let mut v: Vec<Monitor> = Vec::new();
+    let mut v: Vec<Tela> = Vec::new();
     unsafe { let _ = EnumDisplayMonitors(None, None, Some(um), LPARAM(&mut v as *mut _ as isize)); }
     v
 }
@@ -201,7 +204,7 @@ impl TelaVirtual {
         Err(t("A tela virtual demorou demais para mudar de resolução.", "The virtual display took too long to change resolution.", "La pantalla virtual tardó demasiado en cambiar de resolución.").into())
     }
 
-    pub fn monitor(&self) -> Option<(HMONITOR, RECT)> {
+    pub fn monitor(&self) -> Option<Monitor> {
         monitores().into_iter().find(|m| m.nome == self.nome).map(|m| (m.handle, m.area))
     }
 }
