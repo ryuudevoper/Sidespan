@@ -168,7 +168,15 @@ Bugs and ideas are welcome in the [issues](https://github.com/ryuudevoper/Sidesp
 - [windows-rs](https://github.com/microsoft/windows-rs) (MIT or Apache 2.0): access to Windows functions.
 - [Phosphor Icons](https://phosphoricons.com) (MIT): icons.
 - [Android Debug Bridge](https://developer.android.com/tools/adb): communication over the cable.
+- [Murilo Mota](https://github.com/omurilomota): Linux support.
 
 ## License
 
 MIT. See [LICENSE](LICENSE). Component licenses are in [LICENCAS.txt](LICENCAS.txt).
+
+## Contributors
+
+<!-- contribuidores:inicio -->
+<a href="https://github.com/ryuudevoper"><img src="https://avatars.githubusercontent.com/u/89826548?s=96" width="48" height="48" alt="ryuudevoper" title="ryuudevoper"></a>
+<a href="https://github.com/omurilomota"><img src="https://avatars.githubusercontent.com/u/193726647?s=96" width="48" height="48" alt="omurilomota" title="omurilomota"></a>
+<!-- contribuidores:fim -->

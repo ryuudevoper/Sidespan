@@ -158,7 +158,15 @@ Los errores y las ideas son bienvenidos en las [issues](https://github.com/ryuud
 - [windows-rs](https://github.com/microsoft/windows-rs) (MIT o Apache 2.0): acceso a las funciones de Windows.
 - [Phosphor Icons](https://phosphoricons.com) (MIT): iconos.
 - [Android Debug Bridge](https://developer.android.com/tools/adb): comunicación por el cable.
+- [Murilo Mota](https://github.com/omurilomota): compatibilidad con Linux.
 
 ## Licencia
 
 MIT. Consulta [LICENSE](LICENSE). Las licencias de los componentes están en [LICENCAS.txt](LICENCAS.txt).
+
+## Colaboradores
+
+<!-- contribuidores:inicio -->
+<a href="https://github.com/ryuudevoper"><img src="https://avatars.githubusercontent.com/u/89826548?s=96" width="48" height="48" alt="ryuudevoper" title="ryuudevoper"></a>
+<a href="https://github.com/omurilomota"><img src="https://avatars.githubusercontent.com/u/193726647?s=96" width="48" height="48" alt="omurilomota" title="omurilomota"></a>
+<!-- contribuidores:fim -->

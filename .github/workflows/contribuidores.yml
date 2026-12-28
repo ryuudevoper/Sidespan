@@ -1,0 +1,36 @@
+# Mantém os ícones dos contribuidores no fim dos READMEs. Roda a cada mudança na main e uma vez por semana,
+# porque o GitHub pode demorar um pouco para incluir alguém novo na lista.
+name: Contribuidores
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: contribuidores
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Atualizar os ícones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/contributors?per_page=100" --jq '.[] | select(.type == "User") | [.login, .id] | @tsv' | python3 .github/contribuidores.py
+      - name: Enviar se mudou
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "README: contribuidores atualizados"
+          git push
