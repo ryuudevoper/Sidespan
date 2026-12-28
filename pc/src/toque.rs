@@ -10,13 +10,19 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 use crate::protocolo::{Dedo, Fase};
 
-fn ponto(d: &Dedo, a: RECT) -> POINT {
-    let em = |v: u16, ini: i32, fim: i32| ini + (v as i64 * (fim - ini - 1) as i64 / 65535) as i32;
-    POINT { x: em(d.x, a.left, a.right), y: em(d.y, a.top, a.bottom) }
+/// Canto superior esquerdo da área de trabalho inteira. Fica negativo com uma tela à esquerda ou acima da principal.
+fn origem() -> POINT {
+    unsafe { POINT { x: GetSystemMetrics(SM_XVIRTUALSCREEN), y: GetSystemMetrics(SM_YVIRTUALSCREEN) } }
 }
 
-fn contato(d: &Dedo, area: RECT) -> POINTER_TYPE_INFO {
-    let p = ponto(d, area);
+/// O Windows conta a posição do toque injetado a partir da `origem`, e não do monitor principal.
+fn ponto(d: &Dedo, a: RECT, origem: POINT) -> POINT {
+    let em = |v: u16, ini: i32, fim: i32| ini + (v as i64 * (fim - ini - 1) as i64 / 65535) as i32;
+    POINT { x: em(d.x, a.left, a.right) - origem.x, y: em(d.y, a.top, a.bottom) - origem.y }
+}
+
+fn contato(d: &Dedo, area: RECT, origem: POINT) -> POINTER_TYPE_INFO {
+    let p = ponto(d, area, origem);
     let marcas = match d.fase {
         Fase::Desceu => POINTER_FLAG_DOWN | POINTER_FLAG_INRANGE | POINTER_FLAG_INCONTACT,
         Fase::Moveu => POINTER_FLAG_UPDATE | POINTER_FLAG_INRANGE | POINTER_FLAG_INCONTACT,
@@ -32,7 +38,8 @@ fn contato(d: &Dedo, area: RECT) -> POINTER_TYPE_INFO {
 pub fn atender(fila: Receiver<Vec<Dedo>>, area: RECT) {
     let Ok(aparelho) = (unsafe { CreateSyntheticPointerDevice(PT_TOUCH, 10, POINTER_FEEDBACK_DEFAULT) }) else { return };
     let injetar = |d: &[Dedo]| {
-        let v: Vec<_> = d.iter().map(|d| contato(d, area)).collect();
+        let o = origem();
+        let v: Vec<_> = d.iter().map(|d| contato(d, area, o)).collect();
         if !v.is_empty() { unsafe { let _ = InjectSyntheticPointerInput(aparelho, &v); } }
     };
     let mut ativos: Vec<Dedo> = Vec::new();
