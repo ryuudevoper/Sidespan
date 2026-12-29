@@ -173,7 +173,7 @@ Bugs and ideas are welcome in the [issues](https://github.com/ryuudevoper/Sidesp
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Component licenses are in [LICENCAS.txt](LICENCAS.txt).
+MIT. See [LICENSE](LICENSE). Created by RyuuDev, distributed by [Nyxz](https://nyxz.vip/en/). Component licenses are in [LICENCAS.txt](LICENCAS.txt).
 
 ## Contributors
 

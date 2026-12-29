@@ -1,6 +1,6 @@
 [package]
 name = "sidespan"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2024"
 description = "Use an Android phone or tablet as a second monitor over USB"
 license = "MIT"

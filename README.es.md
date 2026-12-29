@@ -163,7 +163,7 @@ Los errores y las ideas son bienvenidos en las [issues](https://github.com/ryuud
 
 ## Licencia
 
-MIT. Consulta [LICENSE](LICENSE). Las licencias de los componentes están en [LICENCAS.txt](LICENCAS.txt).
+MIT. Consulta [LICENSE](LICENSE). Creado por RyuuDev, distribuido por [Nyxz](https://nyxz.vip/es/). Las licencias de los componentes están en [LICENCAS.txt](LICENCAS.txt).
 
 ## Colaboradores
 

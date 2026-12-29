@@ -68,7 +68,10 @@ impl App {
     fn lado_ajustes(&mut self, ui: &mut Ui, p: &Painel) {
         let antes = self.ajustes.clone();
         let a = &mut self.ajustes;
-        ui.label(RichText::new(t("Ajustes", "Settings", "Ajustes")).font(forte(17.0)));
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(t("Ajustes", "Settings", "Ajustes")).font(forte(17.0)));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(RichText::new(env!("CARGO_PKG_VERSION")).font(normal(12.5)).color(TEXTO2)));
+        });
         ui.add_space(20.0);
         segmentos(ui, t("Posição em relação ao monitor", "Position relative to your monitor", "Posición respecto al monitor"), &mut a.lugar, &[
             Opcao { valor: Lugar::Esquerda, texto: t("Esquerda", "Left", "Izquierda"), livre: true },
@@ -99,12 +102,14 @@ impl App {
         ]);
         ui.add_space(24.0);
         #[cfg(windows)]
-        let detalhe_toque = t("Os dedos viram toque no Windows", "Your fingers become touch in Windows", "Tus dedos funcionan como toque en Windows");
+        let detalhe_toque = t("Os dedos viram toque no Windows", "Your fingers become touch in Windows", "Toca Windows con los dedos");
         #[cfg(target_os = "linux")]
-        let detalhe_toque = t("Os dedos viram toque no computador", "Your fingers become touch on the computer", "Tus dedos funcionan como toque en el ordenador");
+        let detalhe_toque = t("Os dedos viram toque no computador", "Your fingers become touch on the computer", "Toca el ordenador con los dedos");
         interruptor(ui, t("Toque na tela", "Touch", "Pantalla táctil"), detalhe_toque, &mut a.toque);
         ui.add_space(14.0);
         interruptor(ui, t("Conectar sozinho", "Connect automatically", "Conectar automáticamente"), t("Com aparelhos que você já usou", "For devices you have already used", "Con dispositivos que ya usaste"), &mut a.automatico);
+        ui.add_space(24.0);
+        credito(ui);
         if *a != antes {
             a.gravar();
             let novo = a.clone();
@@ -236,6 +241,15 @@ impl App {
             c.text(rc.center(), Align2::CENTER_CENTER, i::USB, normal(24.0 * escala), TEXTO2);
         }
     }
+}
+
+fn credito(ui: &mut Ui) {
+    let texto = |s: &str| RichText::new(s).font(normal(12.5)).color(TEXTO2);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.label(texto(t("Criado por RyuuDev. Distribuído por ", "Created by RyuuDev. Distributed by ", "Creado por RyuuDev. Distribuido por ")));
+        ui.hyperlink_to(texto("Nyxz").color(TEXTO).underline(), t("https://nyxz.vip/sidespan/", "https://nyxz.vip/en/sidespan/", "https://nyxz.vip/es/sidespan/"));
+    });
 }
 
 fn medidas(ui: &mut Ui, p: &Painel) {

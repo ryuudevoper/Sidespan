@@ -38,6 +38,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou" }
           Compress-Archive pronto/Sidespan "dist/Sidespan-$env:VERSAO-win-x64.zip"
 
+      # Instala, confere e desinstala numa máquina limpa. Se algo falhar, a Release não sai.
+      - name: Conferir instalador
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $silencioso = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          $p = Start-Process "dist\Sidespan-$env:VERSAO-setup.exe" $silencioso -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "O instalador saiu com o código $($p.ExitCode)" }
+
+          $exe = "$env:ProgramFiles\Sidespan\Sidespan.exe"
+          $reg = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'Sidespan'
+          if (-not (Test-Path $exe) -or -not $reg) { throw 'O Sidespan não ficou instalado' }
+          if ('${{ github.ref_type }}' -eq 'tag' -and -not (Get-Item $exe).VersionInfo.ProductVersion.StartsWith($env:VERSAO)) { throw 'O número da versão no Cargo.toml não é o da tag' }
+          "Instalado: $($reg.DisplayName) $($reg.DisplayVersion), $($reg.Publisher)"
+
+          $u = Start-Process "$env:ProgramFiles\Sidespan\unins000.exe" $silencioso -Wait -PassThru
+          if ($u.ExitCode -ne 0 -or (Test-Path $exe)) { throw 'A desinstalação falhou' }
+          'Desinstalado.'
+
       - name: Hashes
         shell: pwsh
         run: |

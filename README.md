@@ -173,7 +173,7 @@ Bugs e sugestões são bem-vindos nas [issues](https://github.com/ryuudevoper/Si
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE). As licenças dos componentes estão em [LICENCAS.txt](LICENCAS.txt).
+MIT. Veja [LICENSE](LICENSE). Criado por RyuuDev, distribuído por [Nyxz](https://nyxz.vip). As licenças dos componentes estão em [LICENCAS.txt](LICENCAS.txt).
 
 ## Contribuidores
 
